@@ -1,0 +1,99 @@
+{% extends 'social/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 col-sm-12 mx-auto">
+        
+        {% if request.user.is_authenticated %}
+        <div class="card p-3 mb-4 text-white shadow-sm" style="background-color: #111827 !important; border: 1px solid #1f2937 !important; border-radius: 12px;">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-2">
+                    <textarea name="caption" class="form-control bg-dark text-white border-secondary" rows="2" placeholder="What's on your mind, @{{ request.user.username }}?" required style="background-color: #1f2937 !important; border-radius: 8px;"></textarea>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <input type="file" name="image" class="form-control form-control-sm text-white w-50 border-secondary" accept="image/*" style="background-color: #1f2937 !important;">
+                    <button type="submit" class="btn btn-gradient px-4 fw-bold btn-sm" style="border-radius: 8px;">Share Vibe</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        {% for post in posts %}
+        <div class="card mb-4 text-white shadow-sm" style="background-color: #111827 !important; border: 1px solid #1f2937 !important; border-radius: 12px;">
+            
+            <div class="card-header border-0 d-flex justify-content-between align-items-center bg-transparent py-3">
+                <div class="d-flex align-items-center">
+                    {% if post.user.profile.image and 'default_dp.png' not in post.user.profile.image.url %}
+                        <img src="{{ post.user.profile.image.url }}" class="rounded-circle border border-secondary me-2" style="width: 38px; height: 38px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2 fw-bold text-uppercase" style="width: 38px; height: 38px; font-size: 14px;">
+                            {{ post.user.username|slice:":2" }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h6 class="mb-0 fw-bold">@{{ post.user.username }}</h6>
+                        <small class="text-light opacity-50 small">{{ post.created_at|timesince }} ago</small>
+                    </div>
+                </div>
+
+                {% if request.user.is_authenticated and post.user == request.user %}
+                <a href="{% url 'delete_post' post.id %}" class="btn btn-sm btn-outline-danger border-0 opacity-75 px-2" title="Delete Vibe" style="border-radius: 6px;" onclick="return confirm('Are you sure you want to permanently delete this vibe?');">
+                    <i class="fa-solid fa-trash-can fa-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="card-body pt-0">
+                <p class="card-text text-light opacity-90">{{ post.caption }}</p>
+            </div>
+
+            {% if post.image %}
+            <img src="{{ post.image.url }}" class="img-fluid w-100" style="max-height: 450px; object-fit: cover; border-top: 1px solid #1f2937; border-bottom: 1px solid #1f2937;">
+            {% endif %}
+
+            <div class="card-footer border-0 bg-transparent py-2 d-flex align-items-center gap-4">
+                <a href="{% url 'like_post' post.id %}" class="text-decoration-none d-flex align-items-center gap-1 text-light">
+                    <i class="fa-solid fa-heart {% if request.user.is_authenticated and post.likes.all %}text-danger{% else %}text-secondary{% endif %} fa-lg"></i>
+                    <span class="small opacity-75">{{ post.likes.count }} Likes</span>
+                </a>
+                
+                <div class="text-light d-flex align-items-center gap-1">
+                    <i class="fa-solid fa-message text-primary fa-lg"></i>
+                    <span class="small opacity-75">{{ post.comments.count }} Comments</span>
+                </div>
+            </div>
+
+            <div class="p-3 border-top" style="border-color: #1f2937 !important; background-color: #0f172a; border-radius: 0 0 12px 12px;">
+                <div class="mb-2" style="max-height: 150px; overflow-y: auto;">
+                    {% for comment in post.comments.all %}
+                    <div class="mb-2 small">
+                        <span class="fw-bold text-primary">@{{ comment.user.username }}</span>
+                        <span class="text-light opacity-90 ms-1">{{ comment.content }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0 opacity-50">No comments yet.</p>
+                    {% endfor %}
+                </div>
+
+                {% if request.user.is_authenticated %}
+                <form method="POST" class="mt-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="post_id" value="{{ post.id }}">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="comment_content" class="form-control bg-dark text-white border-secondary" placeholder="Write a comment..." required style="background-color: #1f2937 !important; border-radius: 6px 0 0 6px;">
+                        <button class="btn btn-primary fw-bold" type="submit" style="border-radius: 0 6px 6px 0;">Post</button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted my-5">
+            <p>No vibes shared yet. Be the first one!</p>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}  

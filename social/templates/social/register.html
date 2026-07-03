@@ -1,0 +1,57 @@
+{% extends 'social/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5 col-sm-10">
+        <div class="card text-white border-secondary p-4 shadow" style="border-radius: 12px; background-color: #111827 !important; border: 1px solid #1f2937 !important;">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-primary"><i class="fa-solid fa-user-plus me-2"></i>Join VibeNet</h3>
+                <p class="text-light small opacity-75">Create an account to start sharing your vibe</p>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small text-light fw-semibold">Username</label>
+                    <input type="text" name="username" class="form-control bg-dark text-white border-secondary" placeholder="Choose a unique username" required style="border-radius: 8px; background-color: #1f2937 !important;">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-light fw-semibold">Password</label>
+                    <div class="input-group">
+                        <input type="password" id="passwordField" name="password" class="form-control bg-dark text-white border-secondary" placeholder="Create a strong password" required style="border-radius: 8px 0 0 8px; background-color: #1f2937 !important;">
+                        <span class="input-group-text bg-dark border-secondary" id="togglePassword" style="cursor: pointer; background-color: #1f2937 !important; border-radius: 0 8px 8px 0;">
+                            <i class="fa-solid fa-eye text-secondary" id="eyeIcon"></i>
+                        </span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-gradient w-100 py-2 mt-2 fw-bold" style="border-radius: 8px;">Register</button>
+            </form>
+            <div class="text-center mt-3">
+                <p class="small text-light mb-0 opacity-75">Already have an account? <a href="{% url 'login' %}" class="text-primary text-decoration-none fw-bold">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const passwordField = document.getElementById('passwordField');
+    const togglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    togglePassword.addEventListener('click', function () {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        
+        if (type === 'text') {
+            eyeIcon.classList.remove('fa-eye');
+            eyeIcon.classList.add('fa-eye-slash');
+            eyeIcon.classList.remove('text-secondary');
+            eyeIcon.classList.add('text-primary');
+        } else {
+            eyeIcon.classList.remove('fa-eye-slash');
+            eyeIcon.classList.add('fa-eye');
+            eyeIcon.classList.remove('text-primary');
+            eyeIcon.classList.add('text-secondary');
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'social/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-sm-10 text-center">
+        <div class="card text-white p-4 shadow" style="border-radius: 15px; background-color: #111827 !important; border: 1px solid #1f2937 !important;">
+            <h3 class="fw-bold text-primary mb-4">Your Profile</h3>
+            
+            <!-- Safe Round Display Picture Placeholder Check -->
+            <div class="mb-4 d-inline-block">
+                {% if request.user.profile.image and 'default_dp.png' not in request.user.profile.image.url %}
+                    <img src="{{ request.user.profile.image.url }}" class="rounded-circle border border-3 border-primary shadow" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                    <div class="rounded-circle bg-primary text-white border border-3 border-primary shadow d-flex align-items-center justify-content-center mx-auto fw-bold text-uppercase" style="width: 150px; height: 150px; font-size: 48px;">
+                        {{ request.user.username|slice:":2" }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <h4 class="fw-bold text-white">@{{ request.user.username }}</h4>
+            <p class="text-light small opacity-75">Member since: {{ request.user.date_joined|date:"F Y" }}</p>
+            
+            <hr class="border-secondary my-4">
+            
+            <!-- DP Form -->
+            <form method="POST" enctype="multipart/form-data" class="text-start">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small text-light fw-semibold">Update Display Picture</label>
+                    <input type="file" name="dp" class="form-control text-white border-secondary" accept="image/*" required style="background-color: #1f2937 !important;">
+                </div>
+                <button type="submit" class="btn btn-gradient w-100 py-2 fw-bold" style="border-radius: 8px;">Upload New DP</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
